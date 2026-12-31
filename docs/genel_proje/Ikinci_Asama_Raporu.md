@@ -10,7 +10,7 @@ Masaüstündeki mevcut Spring Boot projesi üzerinden ilerlenmiştir. REST yolla
 | Anonim ve normal soru, benzerlik, ders içi cevap | Hem normal hem anonim POST, benzerlik gözlemi ve 409, resmî yanıt ve soru durumu gösterildi. Soru View’ında net oy ve cevap sayısının birbirini çoğaltması giderildi. |
 | Duyuru, belge paylaşımı, zamanlanmış cevap anahtarı, anlık bildirim | Ders sahibinin duyurusu ve öğrenciye özel STOMP, belge yükleme/onay/indirme, anahtarın vade öncesi ve sonrası erişimi canlı kontrol edildi. Kategori varsayılanı sayısal sabit yerine türün katalog adına dayanır. |
 | Anket, talep ve ekip çalışması | Oy, kapanış, tekrar oy, State geçişleri ve kontenjan doğrulandı. Oy/kapatma, durum geçişi ve ekip değişimlerinin yazma yoluna satır kilidi eklendi. |
-| Akademik katalog, dönem, ders oda/akademisyen çakışması, iptal ve telafi | Controller’dan katalog kuralları CatalogService’e, zamanlama denetimleri CourseTimePolicy’ye taşındı. Kayıt, kontenjan, çakışma, temsilci, Yapılacak, erteleme, iptal ve geçmiş gösterildi. |
+| Akademik katalog, dönem, ders oda/akademisyen çakışması, iptal ve telafi | Controller’dan katalog kuralları CatalogService’e, zamanlama denetimleri CourseTimePolicy’ye taşındı. Kayıt, kontenjan, çakışma, Yapılacak, erteleme, iptal ve geçmiş gösterildi. |
 | Rol ve grup bazlı teknik gösterim | Dört ayrı rehber gerçek HTTP isteklerini Java, SQL ve UML ile eşliyor. Örnek verideki roller ve grup/şube ilişkileri ortak. |
 
 ## Korunan sözleşmeler ve teknik kararlar

@@ -64,7 +64,7 @@ class PollServiceTest {
     @Test
     void createPoll_savesPoll_whenCreatorIsAuthorized() {
         when(academicLookup.courseExists(10L)).thenReturn(true);
-        when(academicLookup.isInstructorOrRepresentative(1L, 10L)).thenReturn(true);
+        when(academicLookup.isInstructorOrAdmin(1L, 10L)).thenReturn(true);
         when(pollRepository.save(any(Poll.class))).thenAnswer(inv -> inv.getArgument(0));
 
         PollResponse response = pollService.createPoll(createRequest(List.of("Pazartesi", "Cuma")));
@@ -90,7 +90,7 @@ class PollServiceTest {
     @Test
     void createPoll_rejectsUnauthorizedCreator() {
         when(academicLookup.courseExists(10L)).thenReturn(true);
-        when(academicLookup.isInstructorOrRepresentative(1L, 10L)).thenReturn(false);
+        when(academicLookup.isInstructorOrAdmin(1L, 10L)).thenReturn(false);
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> pollService.createPoll(createRequest(List.of("A", "B"))));
         assertEquals("NOT_AUTHORIZED", ex.getCode());

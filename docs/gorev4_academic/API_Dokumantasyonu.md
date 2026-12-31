@@ -50,10 +50,6 @@ Uçların gövde ve sorgu parametreleri çalışan uygulamada Swagger UI üzerin
 | GET | `/api/academic/offerings/{ders}/sessions` | `CourseController` |
 | PATCH | `/api/academic/offerings/{ders}/sessions/{id}` | `CourseController` |
 | GET | `/api/academic/offerings/{ders}/sessions/{id}/history` | `CourseController` |
-| GET | `/api/academic/offerings/{ders}/representatives` | `CourseController` |
-| POST | `/api/academic/offerings/{ders}/representatives` | `CourseController` |
-| PATCH | `/api/academic/offerings/{ders}/representatives/{id}` | `CourseController` |
-| DELETE | `/api/academic/offerings/{ders}/representatives/{id}` | `CourseController` |
 | GET | `/api/academic/reports` | `ReportController` |
 | GET | `/api/academic/reports/capacity` | `ReportController` |
 | GET | `/api/academic/reports/logins` | `ReportController` |

@@ -18,6 +18,6 @@ public interface AcademicLookup {
     /** ogrenci_ders_kayit'ta durum = 'AKTIF' olan kaydı var mı? */
     boolean isActiveStudentOfCourse(Long studentId, Long acilanDersId);
 
-    /** Kullanıcı dersin akademisyeni mi veya süresi geçerli ders temsilcisi mi? */
-    boolean isInstructorOrRepresentative(Long userId, Long acilanDersId);
+    /** Kullanıcı dersin akademisyeni mi veya yönetici mi? */
+    boolean isInstructorOrAdmin(Long userId, Long acilanDersId);
 }

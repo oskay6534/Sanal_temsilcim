@@ -43,18 +43,14 @@ public class JdbcAcademicLookup implements AcademicLookup {
     }
 
     @Override
-    public boolean isInstructorOrRepresentative(Long userId, Long acilanDersId) {
+    public boolean isInstructorOrAdmin(Long userId, Long acilanDersId) {
         return exists(
                 """
 SELECT EXISTS (
     SELECT 1 FROM acilan_ders WHERE acilan_ders_id=? AND akademisyen_id=?
     UNION ALL
-    SELECT 1 FROM vw_aktif_ders_temsilcileri WHERE acilan_ders_id=? AND ogrenci_id=? AND talep_yetkisi
-    UNION ALL
     SELECT 1 FROM kullanici_rol JOIN rol USING(rol_id) WHERE kullanici_id=? AND rol_adi='ADMIN')
 """,
-                acilanDersId,
-                userId,
                 acilanDersId,
                 userId,
                 userId);

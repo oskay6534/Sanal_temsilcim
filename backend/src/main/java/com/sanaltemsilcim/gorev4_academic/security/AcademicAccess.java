@@ -39,9 +39,6 @@ public class AcademicAccess {
                 select ogrenci_id from fn_ders_aktif_ogrencileri(?)
                 """, Long.class, ders);
     }
-    public boolean reviewer(long ders) {
-        return manages(ders) || (role("OGRENCI") && exists("select 1 from vw_aktif_ders_temsilcileri where acilan_ders_id=? and ogrenci_id=? and talep_yetkisi", ders, userId()));
-    }
     private boolean exists(String sql, Object... args) {
         return Boolean.TRUE.equals(jdbc.queryForObject("select exists ("+sql+")", Boolean.class, args));
     }

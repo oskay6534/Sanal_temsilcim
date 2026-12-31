@@ -67,10 +67,7 @@ END $$;
 CREATE TEMP VIEW demo_ders AS
 SELECT d.* FROM acilan_ders d JOIN ders c USING(ders_id) JOIN akademik_donem t USING(donem_id)
 WHERE c.ders_kodu='YZM305' AND t.yil=2026 AND t.donem_tipi='Guz' AND d.sube_kodu='01';
-INSERT INTO ders_temsilcisi(ogrenci_id,acilan_ders_id,yetki_baslangic)
-SELECT k.kullanici_id,d.acilan_ders_id,current_date FROM demo_ders d CROSS JOIN kullanici k
-WHERE k.okul_no_veya_sicil='DEMO-S2' AND NOT EXISTS(SELECT 1 FROM ders_temsilcisi r WHERE r.acilan_ders_id=d.acilan_ders_id)
-ON CONFLICT DO NOTHING;
+
 INSERT INTO ders_oturumu(acilan_ders_id,derslik_id,baslangic,bitis,durum)
 SELECT d.acilan_ders_id,l.derslik_id,now()+interval '1 day',now()+interval '1 day 2 hours','PLANLANDI'
 FROM demo_ders d CROSS JOIN derslik l WHERE l.bina_adi='Mühendislik' AND l.oda_kodu='A101'

@@ -1135,49 +1135,6 @@ Yerel örnek SQL yüklendikten sonra [Postman kullanım rehberindeki](../../post
 - **Java** `CourseController.mySchedule` → CatalogRepository.rows → akademisyen View.
 - **SQL ve kayıt etkisi** vw_akademisyen_ders_programi. Akademisyen kimliği JWT’den.
 
-### Ders temsilcisi ata
-
-- **Amaç** Ders temsilcisi ata.
-- **İstek** `POST http://localhost:8080/api/academic/offerings/{{sunumDersId}}/representatives`. Postman karşılığı `{{baseUrl}}/api/academic/offerings/{{sunumDersId}}/representatives`.
-- **Rol ve yetki** Dersin akademisyeni, `Authorization: Bearer {{teacherToken}}`.
-- **Headers** `Accept: application/json`, `Content-Type: application/json`.
-- **Path değişkenleri** `sunumDersId` önceki yanıt veya ortamdan gelir.
-- **Query parametreleri** Yok.
-- **Body** raw JSON.
-
-```json
-{
-  "ogrenciId": {{kullaniciId}},
-  "baslangic": "{{todayUtc}}",
-  "talepYetkisi": true
-}
-```
-- **Beklenen sonuç** HTTP 200. Aşağıdaki değerler örnektir.
-
-```json
-{
-  "temsilci_id": 2,
-  "ogrenci_id": 12,
-  "acilan_ders_id": 9,
-  "yetki_baslangic": "2026-12-13",
-  "yetki_bitis": null,
-  "talep_yetkisi": true,
-  "sonlandirma_tarihi": null
-}
-```
-- **Olumsuz deneme** Authorization türünü geçici olarak No Auth yap. HTTP 401.
-
-```json
-{
-  "status": 401,
-  "error": "Unauthorized",
-  "path": "/api/academic/offerings/{{sunumDersId}}/representatives"
-}
-```
-- **Java** `CourseController.assign` → CourseService.assignRepresentative → AcademicAccess.enrolled → CatalogRepository.row.
-- **SQL ve kayıt etkisi** ders_temsilcisi ve akademik_bildirim_olayi INSERT. Aktif kayıt kontrolü.
-- **Sonraki adım için** `temsilciId` ← `temsilci_id`.
-
 ### Tarihli ders oturumu oluştur
 
 - **Amaç** Tarihli ders oturumu oluştur.
@@ -1459,7 +1416,6 @@ Yerel örnek SQL yüklendikten sonra [Postman kullanım rehberindeki](../../post
   "acilan_ders": 4,
   "aktif_donem": 9,
   "grup": 4,
-  "aktif_temsilci": 2,
   "iptal": 1,
   "ertelenen": 0,
   "soru": 2,
@@ -1571,7 +1527,7 @@ Yerel örnek SQL yüklendikten sonra [Postman kullanım rehberindeki](../../post
 }
 ```
 - **Java** `CourseController.remove` → CourseService.enrollment → CatalogRepository.update.
-- **SQL ve kayıt etkisi** sp_ogrenci_ders_kaydi; BIRAKTI, geçmiş ve temsilcilik sona erer.
+- **SQL ve kayıt etkisi** sp_ogrenci_ders_kaydi; BIRAKTI, geçmiş kaydı tutulur.
 
 ### Öğrenci rolünü akademisyene değiştir
 

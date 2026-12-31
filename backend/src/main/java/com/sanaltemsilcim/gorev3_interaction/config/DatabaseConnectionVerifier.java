@@ -35,8 +35,7 @@ public class DatabaseConnectionVerifier implements ApplicationRunner {
                     "kullanici",
                     "ogrenci_profil",
                     "acilan_ders",
-                    "ogrenci_ders_kayit",
-                    "ders_temsilcisi");
+                    "ogrenci_ders_kayit");
 
     private final JdbcTemplate jdbc;
 

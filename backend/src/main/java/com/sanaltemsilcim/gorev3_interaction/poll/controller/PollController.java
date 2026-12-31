@@ -89,7 +89,7 @@ public class PollController {
         PollResponse poll = pollService.getPoll(id);
         if (!access.manages(poll.getAcilanDersId())
                 && !(poll.getCreatedBy() == access.userId()
-                        && access.reviewer(poll.getAcilanDersId()))) throw ApiProblem.forbidden();
+                        && access.manages(poll.getAcilanDersId()))) throw ApiProblem.forbidden();
         return ApiResponse.success("Anket kapatıldı", pollService.closePoll(id));
     }
 }

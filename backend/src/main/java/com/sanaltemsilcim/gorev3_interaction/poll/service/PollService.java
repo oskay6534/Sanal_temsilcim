@@ -63,12 +63,11 @@ public class PollService {
         if (!academicLookup.courseExists(request.getAcilanDersId())) {
             throw new ResourceNotFoundException("Açılan ders", request.getAcilanDersId());
         }
-        if (!academicLookup.isInstructorOrRepresentative(
+        if (!academicLookup.isInstructorOrAdmin(
                 request.getCreatedBy(), request.getAcilanDersId())) {
             throw new BusinessRuleException(
                     "NOT_AUTHORIZED",
-                    "Bu derste anket oluşturma yetkiniz yok (yalnızca dersin akademisyeni veya ders"
-                        + " temsilcisi).");
+                    "Anketi yalnızca dersin akademisyeni veya yönetici oluşturabilir.");
         }
 
         Poll poll =

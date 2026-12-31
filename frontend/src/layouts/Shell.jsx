@@ -132,11 +132,6 @@ export default function Shell({ user, profile }) {
     ))
   }
   const key = course?.acilan_ders_id
-  const reps = useData(
-    student && key ? academic + 'offerings/' + key + '/representatives' : null,
-    version,
-  )
-  const representative = reps.data?.some((r) => r.ogrenci_id === user.kullanici_id && r.talep_yetkisi)
   const manage = admin || (teacher && course?.akademisyen_id === user.kullanici_id)
   const ctx = {
     user,
@@ -147,7 +142,7 @@ export default function Shell({ user, profile }) {
     course,
     rows,
     manage,
-    review: manage || representative,
+    review: manage,
     choose,
     go,
     refresh,

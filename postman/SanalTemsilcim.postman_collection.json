@@ -3369,7 +3369,7 @@
                 }
               }
             },
-            "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrRepresentative → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
+            "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrAdmin → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
           },
           "response": [
             {
@@ -3416,7 +3416,7 @@
                     }
                   }
                 },
-                "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrRepresentative → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
+                "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrAdmin → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
               },
               "status": "Created",
               "code": 201,
@@ -8039,131 +8039,6 @@
           ]
         },
         {
-          "name": "Ders temsilcisi ata",
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{teacherToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/academic/offerings/{{sunumDersId}}/representatives",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "academic",
-                "offerings",
-                "{{sunumDersId}}",
-                "representatives"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"ogrenciId\": {{kullaniciId}},\n  \"baslangic\": \"{{todayUtc}}\",\n  \"talepYetkisi\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "CourseController.assign\n\nCourseService.assignRepresentative → AcademicAccess.enrolled → CatalogRepository.row\n\nders_temsilcisi ve akademik_bildirim_olayi INSERT; aktif kayıt kontrolü."
-          },
-          "response": [
-            {
-              "name": "Beklenen 200",
-              "originalRequest": {
-                "method": "POST",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{teacherToken}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/academic/offerings/{{sunumDersId}}/representatives",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "academic",
-                    "offerings",
-                    "{{sunumDersId}}",
-                    "representatives"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"ogrenciId\": {{kullaniciId}},\n  \"baslangic\": \"{{todayUtc}}\",\n  \"talepYetkisi\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "CourseController.assign\n\nCourseService.assignRepresentative → AcademicAccess.enrolled → CatalogRepository.row\n\nders_temsilcisi ve akademik_bildirim_olayi INSERT; aktif kayıt kontrolü."
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"temsilci_id\": 2,\n  \"ogrenci_id\": 12,\n  \"acilan_ders_id\": 9,\n  \"yetki_baslangic\": \"2026-12-13\",\n  \"yetki_bitis\": null,\n  \"talep_yetkisi\": true,\n  \"sonlandirma_tarihi\": null\n}",
-              "_postman_previewlanguage": "json"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    const result = pm.response.json();",
-                  "    const temsilciId = result?.temsilci_id;",
-                  "    if (temsilciId != null) pm.environment.set(\"temsilciId\", String(temsilciId));",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Tarihli ders oturumu oluştur",
           "request": {
             "method": "POST",
@@ -8865,7 +8740,6 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kullanici\": 7,\n  \"aktif\": 7,\n  \"pasif\": 0,\n  \"ogrenci\": 4,\n  \"akademisyen\": 2,\n  \"fakulte\": 2,\n  \"bolum\": 2,\n  \"sinif\": 2,\n  \"acilan_ders\": 4,\n  \"aktif_donem\": 9,\n  \"grup\": 4,\n  \"aktif_temsilci\": 2,\n  \"iptal\": 1,\n  \"ertelenen\": 0,\n  \"soru\": 2,\n  \"duyuru\": 1,\n  \"dokuman\": 2,\n  \"anket\": 1,\n  \"proje_ekip\": 1,\n  \"talep\": 1\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -9096,7 +8970,7 @@
                 "{{kullaniciId}}"
               ]
             },
-            "description": "CourseController.remove\n\nCourseService.enrollment → CatalogRepository.update\n\nsp_ogrenci_ders_kaydi; BIRAKTI, geçmiş ve temsilcilik sona erer."
+            "description": "CourseController.remove\n\nCourseService.enrollment → CatalogRepository.update\n\nsp_ogrenci_ders_kaydi; BIRAKTI, geçmiş kaydı tutulur."
           },
           "response": [
             {
@@ -9133,7 +9007,7 @@
                     "{{kullaniciId}}"
                   ]
                 },
-                "description": "CourseController.remove\n\nCourseService.enrollment → CatalogRepository.update\n\nsp_ogrenci_ders_kaydi; BIRAKTI, geçmiş ve temsilcilik sona erer."
+                "description": "CourseController.remove\n\nCourseService.enrollment → CatalogRepository.update\n\nsp_ogrenci_ders_kaydi; BIRAKTI, geçmiş kaydı tutulur."
               },
               "status": "OK",
               "code": 200,

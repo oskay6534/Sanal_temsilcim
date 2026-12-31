@@ -14,7 +14,7 @@ vote ve closePoll aynı anket satırını yazma kilidiyle alır. Önce kapanış
 
 ## Akademik üyelik nasıl öğreniliyor?
 
-JdbcAcademicLookup, fn_aktif_ders_kaydi fonksiyonunu ve temsilci görünümünü okur. Interaction ders kaydı tablosuna kendi üyelik modelini eklemez.
+JdbcAcademicLookup, fn_aktif_ders_kaydi fonksiyonunu ve dersin akademisyen bilgisini okur. Interaction ders kaydı tablosuna kendi üyelik modelini eklemez.
 
 ## State neyi çözüyor?
 

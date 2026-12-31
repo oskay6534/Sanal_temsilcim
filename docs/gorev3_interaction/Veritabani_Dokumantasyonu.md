@@ -182,13 +182,13 @@
 
 ## Nesnelerin uygulamadaki kullanımı
 
-Yapı B’nin Interaction uzantısı anket, talep ve ekip tablolarını, kısıtlarını ve indekslerini tanımlar. Talep geçişi Java State, uygunluk Chain ve ekip kurulumu Builder üzerinden yürür. Akademik üyelik ortak `fn_aktif_ders_kaydi` fonksiyonundan, temsilcilik ortak `vw_aktif_ders_temsilcileri` görünümünden okunur. `uk_anket_oy_anket_kullanici` çift oyu, `uk_proje_ekip_uye_ders_ogrenci` aynı dersteki ikinci üyeliği engeller.
+Yapı B’nin Interaction uzantısı anket, talep ve ekip tablolarını, kısıtlarını ve indekslerini tanımlar. Talep geçişi Java State, uygunluk Chain ve ekip kurulumu Builder üzerinden yürür. Akademik üyelik ortak `fn_aktif_ders_kaydi` fonksiyonundan okunur. `uk_anket_oy_anket_kullanici` çift oyu, `uk_proje_ekip_uye_ders_ogrenci` aynı dersteki ikinci üyeliği engeller.
 
 ## Canlı SQL ile önce ve sonra
 
 [pgAdmin sorguları](Canli_SQL_Sorgulari.sql). Sayısal örnekleri canlı istekten dönen kimliklerle değiştirin. Aynı SELECT’i yazma isteğinden önce ve sonra çalıştırın. Nesne tanımlarını PostgreSQL Object Browser veya dosyanın sonundaki pg_get_* sorgularıyla açın.
 
-Bu modülde Java’dan kullanılan ortak PostgreSQL üyelik fonksiyonu ve temsilci View’ı Academic’e aittir. Yerel anket, talep ve ekip yazımlarında PostgreSQL FK, CHECK ve UNIQUE kısıtlarıyla birlikte JPA transaction’ları kullanılır. Örneğin ilk oy öncesi anket_oy boş, ilk oydan sonra bir satır, ikinci isteğin reddinden sonra aynı bir satır görülür. Talep geçmişi State döngüsünden, ekip doluluğu kilitli servis üzerinden üretilir.
+Bu modülde Java’dan kullanılan ortak PostgreSQL üyelik fonksiyonu Academic’e aittir. Yerel anket, talep ve ekip yazımlarında PostgreSQL FK, CHECK ve UNIQUE kısıtlarıyla birlikte JPA transaction’ları kullanılır. Örneğin ilk oy öncesi anket_oy boş, ilk oydan sonra bir satır, ikinci isteğin reddinden sonra aynı bir satır görülür. Talep geçmişi State döngüsünden, ekip doluluğu kilitli servis üzerinden üretilir.
 
 [Academic SQL nesneleri](../gorev4_academic/Veritabani_Dokumantasyonu.md)
 

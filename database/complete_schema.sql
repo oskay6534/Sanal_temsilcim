@@ -120,15 +120,6 @@ CREATE TABLE ogrenci_ders_kayit (
 );
 
 
-CREATE TABLE ders_temsilcisi (
-    temsilci_id         BIGSERIAL PRIMARY KEY,
-    ogrenci_id          BIGINT NOT NULL REFERENCES ogrenci_profil(kullanici_id) ON DELETE CASCADE,
-    acilan_ders_id      BIGINT NOT NULL REFERENCES acilan_ders(acilan_ders_id) ON DELETE CASCADE,
-    yetki_baslangic     DATE NOT NULL,
-    yetki_bitis         DATE,
-    CHECK (yetki_bitis IS NULL OR yetki_bitis >= yetki_baslangic),
-    UNIQUE (ogrenci_id, acilan_ders_id)
-);
 
 -----------------------------------------------------
 
@@ -510,10 +501,6 @@ ORDER BY tc.table_name;
 ALTER TABLE acilan_ders ADD COLUMN aktif_mi boolean NOT NULL DEFAULT true;
 ALTER TABLE ogrenci_profil ADD COLUMN giris_yili smallint CHECK (giris_yili >= 2000);
 CREATE UNIQUE INDEX uq_aktif_donem ON akademik_donem (aktif_mi) WHERE aktif_mi;
-ALTER TABLE ders_temsilcisi DROP CONSTRAINT ders_temsilcisi_ogrenci_id_acilan_ders_id_key;
-ALTER TABLE ders_temsilcisi ADD COLUMN sonlandirma_tarihi timestamptz,
-    ADD COLUMN talep_yetkisi boolean NOT NULL DEFAULT true;
-CREATE UNIQUE INDEX uq_ders_temsilcisi_acik ON ders_temsilcisi(acilan_ders_id) WHERE sonlandirma_tarihi IS NULL;
 CREATE TABLE akademik_sinif (
     sinif_id bigserial PRIMARY KEY,
     bolum_id bigint NOT NULL REFERENCES bolum,
@@ -671,10 +658,6 @@ BEGIN
     IF TG_OP='INSERT' OR NEW.durum IS DISTINCT FROM OLD.durum THEN
         INSERT INTO ders_kayit_gecmisi(kayit_id,eski_durum,yeni_durum)
         VALUES(NEW.kayit_id, CASE WHEN TG_OP='UPDATE' THEN OLD.durum END, NEW.durum);
-        IF NEW.durum <> 'AKTIF' THEN
-            UPDATE ders_temsilcisi SET sonlandirma_tarihi=now() WHERE acilan_ders_id=NEW.acilan_ders_id
-                AND ogrenci_id=NEW.ogrenci_id AND sonlandirma_tarihi IS NULL;
-        END IF;
     END IF;
     RETURN NEW;
 END $$;
@@ -737,10 +720,6 @@ EXECUTE FUNCTION fn_ders_durum_gecmisi();
 
 CREATE VIEW vw_aktif_ders_kayitlari AS SELECT k.* FROM ogrenci_ders_kayit k
 WHERE fn_aktif_ders_kaydi(k.acilan_ders_id,k.ogrenci_id);
-CREATE VIEW vw_aktif_ders_temsilcileri AS SELECT t.* FROM ders_temsilcisi t
-WHERE t.sonlandirma_tarihi IS NULL AND t.yetki_baslangic<=current_date
-AND (t.yetki_bitis IS NULL OR t.yetki_bitis>=current_date)
-AND fn_aktif_ders_kaydi(t.acilan_ders_id,t.ogrenci_id);
 CREATE VIEW vw_ders_kontenjan AS SELECT d.acilan_ders_id,d.kontenjan,count(k.kayit_id) kayitli,
     round(count(k.kayit_id)*100.0/d.kontenjan,2) doluluk_yuzdesi
 FROM acilan_ders d LEFT JOIN ogrenci_ders_kayit k ON k.acilan_ders_id=d.acilan_ders_id AND k.durum='AKTIF'

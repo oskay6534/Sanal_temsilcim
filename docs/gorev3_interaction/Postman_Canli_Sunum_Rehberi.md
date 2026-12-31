@@ -317,7 +317,7 @@ Yerel örnek SQL yüklendikten sonra [Postman kullanım rehberindeki](../../post
   "path": "/api/v1/polls"
 }
 ```
-- **Java** `PollController.create` → PollService.createPoll → AcademicLookup.isInstructorOrRepresentative → PollRepository.save.
+- **Java** `PollController.create` → PollService.createPoll → AcademicLookup.isInstructorOrAdmin → PollRepository.save.
 - **SQL ve kayıt etkisi** anket ve anket_secenek INSERT. Seçenek sırası ve benzersizliği.
 - **Sonraki adım için** `anketId` ← `data.id`, `secenekId` ← `data.options.0.id`.
 

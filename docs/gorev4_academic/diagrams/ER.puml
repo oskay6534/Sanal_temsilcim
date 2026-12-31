@@ -110,15 +110,6 @@ entity ders_programi as "ders_programi" <<Görev 4>> {
   * baslangic_saati : time
   * bitis_saati : time
 }
-entity ders_temsilcisi as "ders_temsilcisi" <<Görev 4>> {
-  * temsilci_id : bigint <<PK>>
-  * ogrenci_id : bigint <<FK>>
-  * acilan_ders_id : bigint <<FK>>
-  * yetki_baslangic : date
-    yetki_bitis : date
-    sonlandirma_tarihi : timestamptz
-  * talep_yetkisi : boolean
-}
 entity derslik as "derslik" <<Görev 4>> {
   * derslik_id : bigint <<PK>>
   * bina_adi : varchar <<UQ>>
@@ -199,8 +190,6 @@ kullanici |o--o{ ders_oturumu : degistiren_id
 derslik ||--o{ ders_oturumu : derslik_id
 acilan_ders ||--o{ ders_programi : acilan_ders_id
 derslik ||--o{ ders_programi : derslik_id
-acilan_ders ||--o{ ders_temsilcisi : acilan_ders_id
-ogrenci_profil ||--o{ ders_temsilcisi : ogrenci_id
 kullanici |o--o{ giris_gecmisi : kullanici_id
 kullanici ||--o{ kullanici_oturum : kullanici_id
 kullanici ||--o{ kullanici_rol : kullanici_id

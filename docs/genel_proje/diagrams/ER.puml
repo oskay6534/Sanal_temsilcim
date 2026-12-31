@@ -82,9 +82,6 @@ entity ders_oturumu as "ders_oturumu" <<Görev 4>> {
 entity ders_programi as "ders_programi" <<Görev 4>> {
   * program_id : bigint <<PK>>
 }
-entity ders_temsilcisi as "ders_temsilcisi" <<Görev 4>> {
-  * temsilci_id : bigint <<PK>>
-}
 entity derslik as "derslik" <<Görev 4>> {
   * derslik_id : bigint <<PK>>
 }
@@ -208,8 +205,6 @@ kullanici |o--o{ ders_oturumu : degistiren_id
 derslik ||--o{ ders_oturumu : derslik_id
 acilan_ders ||--o{ ders_programi : acilan_ders_id
 derslik ||--o{ ders_programi : derslik_id
-acilan_ders ||--o{ ders_temsilcisi : acilan_ders_id
-ogrenci_profil ||--o{ ders_temsilcisi : ogrenci_id
 acilan_ders ||--o{ dokuman : acilan_ders_id
 dokuman_kategori ||--o{ dokuman : kategori_id
 kullanici ||--o{ dokuman : yukleyen_id

@@ -737,7 +737,7 @@
                 }
               }
             },
-            "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrRepresentative → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
+            "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrAdmin → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
           },
           "response": [
             {
@@ -784,7 +784,7 @@
                     }
                   }
                 },
-                "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrRepresentative → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
+                "description": "PollController.create\n\nPollService.createPoll → AcademicLookup.isInstructorOrAdmin → PollRepository.save\n\nanket ve anket_secenek INSERT; seçenek sırası ve benzersizliği."
               },
               "status": "Created",
               "code": 201,

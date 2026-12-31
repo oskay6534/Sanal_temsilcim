@@ -105,19 +105,4 @@ public class CourseController {
         access.requireRead(ders);
         return data.rows("select h.* from ders_durum_gecmisi h join ders_oturumu o using(oturum_id) where o.acilan_ders_id=? and h.oturum_id=? order by h.gecmis_id",ders,id);
     }
-    @GetMapping("/offerings/{ders}/representatives")
-    List<Map<String,Object>> representatives(@PathVariable long ders,@RequestParam(defaultValue="false") boolean history) {
-        access.requireRead(ders);
-        if (history) access.requireManage(ders);
-        return data.rows("select * from "+(history?"ders_temsilcisi":"vw_aktif_ders_temsilcileri")+" where acilan_ders_id=? order by temsilci_id desc",ders);
-    }
-    @PostMapping("/offerings/{ders}/representatives")
-    Map<String,Object> assign(@PathVariable long ders,@Valid @RequestBody Representative input) { return service.assignRepresentative(ders,input); }
-    @PatchMapping("/offerings/{ders}/representatives/{id}")
-    Map<String,Object> editRepresentative(@PathVariable long ders,@PathVariable long id,@RequestParam boolean talepYetkisi) {
-        access.requireManage(ders);
-        return data.row("update ders_temsilcisi set talep_yetkisi=? where acilan_ders_id=? and temsilci_id=? and sonlandirma_tarihi is null returning *",talepYetkisi,ders,id);
-    }
-    @DeleteMapping("/offerings/{ders}/representatives/{id}")
-    void end(@PathVariable long ders,@PathVariable long id) { service.endRepresentative(ders,id); }
 }

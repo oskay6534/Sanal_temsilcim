@@ -5,7 +5,6 @@
 ## SQL nesneleri
 
 - `CREATE UNIQUE INDEX uq_aktif_donem`
-- `CREATE UNIQUE INDEX uq_ders_temsilcisi_acik`
 - `CREATE INDEX idx_kullanici_oturum_kullanici`
 - `CREATE INDEX idx_ders_oturum_baslangic`
 - `CREATE INDEX idx_program_ders_gun`
@@ -26,7 +25,6 @@
 - `CREATE FUNCTION fn_ders_durum_gecmisi`
 - `CREATE TRIGGER trg_ders_durum_gecmisi`
 - `CREATE VIEW vw_aktif_ders_kayitlari`
-- `CREATE VIEW vw_aktif_ders_temsilcileri`
 - `CREATE VIEW vw_ders_kontenjan`
 - `CREATE VIEW vw_ogrenci_ders_programi`
 - `CREATE VIEW vw_akademisyen_ders_programi`
@@ -279,28 +277,6 @@
 - `ders_programi_pkey` · `PRIMARY KEY (program_id)`
 - `ders_programi_program_id_not_null` · `NOT NULL program_id`
 
-### `ders_temsilcisi`
-
-| Kolon | Tip | Boş değer |
-| --- | --- | --- |
-| `temsilci_id` | `bigint` | Hayır |
-| `ogrenci_id` | `bigint` | Hayır |
-| `acilan_ders_id` | `bigint` | Hayır |
-| `yetki_baslangic` | `date` | Hayır |
-| `yetki_bitis` | `date` | Evet |
-| `sonlandirma_tarihi` | `timestamptz` | Evet |
-| `talep_yetkisi` | `boolean` | Hayır |
-
-- `ders_temsilcisi_acilan_ders_id_fkey` · `FOREIGN KEY (acilan_ders_id) REFERENCES acilan_ders(acilan_ders_id) ON DELETE CASCADE`
-- `ders_temsilcisi_acilan_ders_id_not_null` · `NOT NULL acilan_ders_id`
-- `ders_temsilcisi_check` · `CHECK (((yetki_bitis IS NULL) OR (yetki_bitis >= yetki_baslangic)))`
-- `ders_temsilcisi_ogrenci_id_fkey` · `FOREIGN KEY (ogrenci_id) REFERENCES ogrenci_profil(kullanici_id) ON DELETE CASCADE`
-- `ders_temsilcisi_ogrenci_id_not_null` · `NOT NULL ogrenci_id`
-- `ders_temsilcisi_pkey` · `PRIMARY KEY (temsilci_id)`
-- `ders_temsilcisi_talep_yetkisi_not_null` · `NOT NULL talep_yetkisi`
-- `ders_temsilcisi_temsilci_id_not_null` · `NOT NULL temsilci_id`
-- `ders_temsilcisi_yetki_baslangic_not_null` · `NOT NULL yetki_baslangic`
-
 ### `derslik`
 
 | Kolon | Tip | Boş değer |
@@ -474,7 +450,7 @@
 | --- | --- | --- |
 | `olay_id` | bigint | PK |
 | `acilan_ders_id` | bigint | Açılan ders FK |
-| `referans_id` | bigint | Oturum, program veya temsilci kimliği |
+| `referans_id` | bigint | Oturum, program kimliği |
 | `tip` | varchar(40) | Olay türü |
 | `baslik` | varchar(150) | Kullanıcıya gösterilen başlık |
 | `mesaj` | text | Bildirim içeriği |
@@ -491,10 +467,9 @@
 | `fn_ders_aktif_ogrencileri` | Bir açılan dersin bildirim alıcılarını döndürür. | `select * from fn_ders_aktif_ogrencileri(1)` |
 | `sp_ogrenci_ders_kaydi` | Kayıt değişikliklerini kilitler, kontenjanı ve haftalık programı denetler. CourseService çağırır. | `call sp_ogrenci_ders_kaydi(1,4,true)` |
 | `trg_ders_grubu` | Açılan ders eklenince bir iletişim grubu üretir. | Açılan ders API’sini çağırın. |
-| `trg_ders_kaydi_gecmis` | Kayıt geçişini saklar ve ayrılan öğrencinin temsilciliğini sonlandırır. | Kayıt ekleyip kaldırın. |
+| `trg_ders_kaydi_gecmis` | Kayıt geçişini saklar. | Kayıt ekleyip kaldırın. |
 | `trg_ders_durum_gecmisi` | Tarih veya oturum durumunun değişimini denetim için yazar. | Bir oturumu erteleyin. |
 | `vw_aktif_ders_kayitlari` | Dersin etkin öğrencilerini listeler. | `select * from vw_aktif_ders_kayitlari` |
-| `vw_aktif_ders_temsilcileri` | Tarih aralığı ve üyeliği geçerli temsilcileri getirir. | `select * from vw_aktif_ders_temsilcileri` |
 | `vw_ders_kontenjan` | Kontenjan, etkin kayıt sayısı ve doluluğu verir. | `select * from vw_ders_kontenjan` |
 | `vw_ogrenci_ders_programi`, `vw_akademisyen_ders_programi` | Öğrenci veya öğretim elemanının haftalık takvimini verir. | `GET /api/academic/me/schedule` |
 
@@ -597,7 +572,7 @@ FOR EACH ROW EXECUTE FUNCTION fn_ders_kaydi_gecmis();
 
 ### `fn_ders_kaydi_gecmis`
 
-Parametre yok. NEW/OLD durumlarıyla ders_kayit_gecmisi yazar. NEW durumu AKTIF değilse açık ders_temsilcisi zamanı kapanır. Örnek önce sonlandirma_tarihi=NULL, ayrılış sonrası timestamp.
+Parametre yok. NEW/OLD durumlarıyla ders_kayit_gecmisi yazar.
 
 ```sql
 CREATE FUNCTION fn_ders_kaydi_gecmis() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -605,10 +580,6 @@ BEGIN
     IF TG_OP='INSERT' OR NEW.durum IS DISTINCT FROM OLD.durum THEN
         INSERT INTO ders_kayit_gecmisi(kayit_id,eski_durum,yeni_durum)
         VALUES(NEW.kayit_id, CASE WHEN TG_OP='UPDATE' THEN OLD.durum END, NEW.durum);
-        IF NEW.durum <> 'AKTIF' THEN
-            UPDATE ders_temsilcisi SET sonlandirma_tarihi=now() WHERE acilan_ders_id=NEW.acilan_ders_id
-                AND ogrenci_id=NEW.ogrenci_id AND sonlandirma_tarihi IS NULL;
-        END IF;
     END IF;
     RETURN NEW;
 END $$;
@@ -655,17 +626,6 @@ Etkin kayıt fonksiyonunu kullanarak öğrencileri filtreler. Önce kayıt yoktu
 ```sql
 CREATE VIEW vw_aktif_ders_kayitlari AS SELECT k.* FROM ogrenci_ders_kayit k
 WHERE fn_aktif_ders_kaydi(k.acilan_ders_id,k.ogrenci_id);
-```
-
-### `vw_aktif_ders_temsilcileri`
-
-Başlangıç ve bitiş tarihini, açık temsilciliği ve etkin kaydı filtreler. Atamadan önce boş, etkin atama sonrası öğrenci satırı, ayrılınca görünümde satır yoktur. AcademicAccess.reviewer ve JdbcAcademicLookup yetki kararında kullanır.
-
-```sql
-CREATE VIEW vw_aktif_ders_temsilcileri AS SELECT t.* FROM ders_temsilcisi t
-WHERE t.sonlandirma_tarihi IS NULL AND t.yetki_baslangic<=current_date
-AND (t.yetki_bitis IS NULL OR t.yetki_bitis>=current_date)
-AND fn_aktif_ders_kaydi(t.acilan_ders_id,t.ogrenci_id);
 ```
 
 ### `vw_ogrenci_ders_programi`

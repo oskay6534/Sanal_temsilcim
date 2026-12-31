@@ -52,11 +52,11 @@ public class StudentRequestController {
         if (studentId != null
                 && studentId != access.userId()
                 && !access.role("ADMIN")
-                && (acilanDersId == null || !access.reviewer(acilanDersId)))
+                && (acilanDersId == null || !access.manages(acilanDersId)))
             throw ApiProblem.forbidden();
         if (studentId == null
                 && !access.role("ADMIN")
-                && (acilanDersId == null || !access.reviewer(acilanDersId)))
+                && (acilanDersId == null || !access.manages(acilanDersId)))
             studentId = access.userId();
         return ApiResponse.success(service.list(studentId, acilanDersId, status));
     }
@@ -99,7 +99,7 @@ public class StudentRequestController {
                         id, new UpdateRequestStatus(request.getStatus(), access.userId())));
     }
 
-    /** Bir dersin talepleri: yalnızca dersin akademisyeni / temsilcisi (reviewerId) görebilir. */
+    /** Bir dersin talepleri: yalnızca dersin akademisyeni veya yönetici (reviewerId) görebilir. */
     @GetMapping("/courses/{acilanDersId}/requests")
     public ApiResponse<List<StudentRequestResponse>> byCourse(
             @PathVariable Long acilanDersId, @RequestParam(required = false) RequestStatus status) {
@@ -110,12 +110,12 @@ public class StudentRequestController {
 
     private StudentRequestResponse visible(long id) {
         var talep = service.getById(id);
-        if (talep.getStudentId() != access.userId() && !access.reviewer(talep.getAcilanDersId()))
+        if (talep.getStudentId() != access.userId() && !access.manages(talep.getAcilanDersId()))
             throw ApiProblem.forbidden();
         return talep;
     }
 
     private void requireReviewer(long ders) {
-        if (!access.reviewer(ders)) throw ApiProblem.forbidden();
+        if (!access.manages(ders)) throw ApiProblem.forbidden();
     }
 }

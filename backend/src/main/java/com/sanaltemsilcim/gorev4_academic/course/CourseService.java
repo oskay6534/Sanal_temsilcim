@@ -106,11 +106,6 @@ update acilan_ders set akademisyen_id=?,kontenjan=?,aktif_mi=? where acilan_ders
                         ders);
         if (input.isAktif()) {
             validateTimetable(ders);
-        } else {
-            data.update(
-                    "update ders_temsilcisi set sonlandirma_tarihi=now() where acilan_ders_id=? and"
-                        + " sonlandirma_tarihi is null",
-                    ders);
         }
         audit("DERS_GUNCELLE", "acilan_ders", ders);
         return result;
@@ -291,53 +286,6 @@ where oturum_id=? returning *
         }
         audit("OTURUM_DURUMU", "ders_oturumu", id);
         return result;
-    }
-
-    @Transactional
-    public Map<String, Object> assignRepresentative(long ders, Representative input) {
-        data.lockSchedule();
-        access.requireManage(ders);
-        if (!access.enrolled(ders, input.getOgrenciId()))
-            throw invalid("Temsilci ilgili derse aktif kayıtlı olmalıdır.");
-        if (input.getBitis() != null
-                && (input.getBitis().isBefore(input.getBaslangic())
-                        || input.getBitis().isBefore(LocalDate.now()))) {
-            throw invalid("Temsilcilik bitiş tarihi geçersiz.");
-        }
-        data.update(
-                """
-                update ders_temsilcisi set sonlandirma_tarihi=now() where acilan_ders_id=?
-                    and sonlandirma_tarihi is null and yetki_bitis<current_date
-                """,
-                ders);
-        var result =
-                data.row(
-                        """
-insert into ders_temsilcisi(acilan_ders_id,ogrenci_id,yetki_baslangic,yetki_bitis,talep_yetkisi)
-values(?,?,?,?,?) returning *
-""",
-                        ders,
-                        input.getOgrenciId(),
-                        input.getBaslangic(),
-                        input.getBitis(),
-                        input.isTalepYetkisi());
-        long id = ((Number) result.get("temsilci_id")).longValue();
-        publish(ders, id, "TEMSILCI_ATAMA", "Ders temsilcisi atandı.");
-        audit("TEMSILCI_ATAMA", "ders_temsilcisi", id);
-        return result;
-    }
-
-    @Transactional
-    public void endRepresentative(long ders, long id) {
-        data.lockSchedule();
-        access.requireManage(ders);
-        if (data.update(
-                        "update ders_temsilcisi set sonlandirma_tarihi=now() where acilan_ders_id=?"
-                            + " and temsilci_id=? and sonlandirma_tarihi is null",
-                        ders,
-                        id)
-                == 0) throw missing();
-        audit("TEMSILCI_SONLANDIR", "ders_temsilcisi", id);
     }
 
     private void requireInstructor(long id) {

@@ -80,7 +80,7 @@ class StudentRequestServiceTest {
     @Test
     void updateStatus_movesToInReview_andWritesHistory() {
         when(repository.findForUpdate(1L)).thenReturn(Optional.of(stored));
-        when(academicLookup.isInstructorOrRepresentative(1L, 10L)).thenReturn(true);
+        when(academicLookup.isInstructorOrAdmin(1L, 10L)).thenReturn(true);
 
         StudentRequestResponse response = service.updateStatus(1L, new UpdateRequestStatus(RequestStatus.IN_REVIEW, 1L));
 
@@ -95,7 +95,7 @@ class StudentRequestServiceTest {
     @Test
     void updateStatus_rejectsInvalidTransition_andWritesNoHistory() {
         when(repository.findForUpdate(1L)).thenReturn(Optional.of(stored));
-        when(academicLookup.isInstructorOrRepresentative(1L, 10L)).thenReturn(true);
+        when(academicLookup.isInstructorOrAdmin(1L, 10L)).thenReturn(true);
 
         assertThrows(BusinessRuleException.class,
                 () -> service.updateStatus(1L, new UpdateRequestStatus(RequestStatus.RESOLVED, 1L)));
@@ -104,9 +104,9 @@ class StudentRequestServiceTest {
     }
 
     @Test
-    void updateStatus_rejectsReviewerWhoIsNotInstructorOrRepresentative() {
+    void updateStatus_rejectsReviewerWhoIsNotInstructorOrAdmin() {
         when(repository.findForUpdate(1L)).thenReturn(Optional.of(stored));
-        when(academicLookup.isInstructorOrRepresentative(99L, 10L)).thenReturn(false);
+        when(academicLookup.isInstructorOrAdmin(99L, 10L)).thenReturn(false);
 
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> service.updateStatus(1L, new UpdateRequestStatus(RequestStatus.IN_REVIEW, 99L)));
@@ -126,7 +126,7 @@ class StudentRequestServiceTest {
     @Test
     void getRequestsByCourse_rejectsNonReviewer() {
         when(academicLookup.courseExists(10L)).thenReturn(true);
-        when(academicLookup.isInstructorOrRepresentative(2L, 10L)).thenReturn(false);
+        when(academicLookup.isInstructorOrAdmin(2L, 10L)).thenReturn(false);
         assertThrows(BusinessRuleException.class, () -> service.getRequestsByCourse(10L, 2L, null));
     }
 

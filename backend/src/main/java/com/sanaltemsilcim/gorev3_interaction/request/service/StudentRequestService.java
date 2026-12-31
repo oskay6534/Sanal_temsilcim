@@ -92,7 +92,7 @@ public class StudentRequestService {
         return list(studentId, null, null);
     }
 
-    /** Bir dersin tüm talepleri; yalnızca dersin akademisyeni / temsilcisi görebilir. */
+    /** Bir dersin tüm talepleri; yalnızca dersin akademisyeni veya yönetici görebilir. */
     @Transactional(readOnly = true)
     public List<StudentRequestResponse> getRequestsByCourse(
             Long acilanDersId, Long reviewerId, RequestStatus status) {
@@ -156,10 +156,10 @@ public class StudentRequestService {
     }
 
     private void requireReviewer(Long reviewerId, Long acilanDersId) {
-        if (!academicLookup.isInstructorOrRepresentative(reviewerId, acilanDersId)) {
+        if (!academicLookup.isInstructorOrAdmin(reviewerId, acilanDersId)) {
             throw new BusinessRuleException(
                     "NOT_AUTHORIZED",
-                    "Bu işlem için dersin akademisyeni veya ders temsilcisi olmalısınız.");
+                    "Bu işlem için dersin akademisyeni veya yönetici olmalısınız.");
         }
     }
 
