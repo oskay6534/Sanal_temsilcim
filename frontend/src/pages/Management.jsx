@@ -151,7 +151,7 @@ export function Catalog({ slug, title }) {
       action={
         admin && (
           <Button primary onClick={() => save()}>
-            Yeni kayıt
+            {slug === 'courses' ? 'Ders ekle' : 'Yeni kayıt'}
           </Button>
         )
       }
@@ -510,7 +510,7 @@ const groupNames = [
   ['Kullanıcılar', ['kullanici', 'aktif', 'pasif', 'ogrenci', 'akademisyen']],
   [
     'Akademik yapı',
-    ['fakulte', 'bolum', 'sinif', 'acilan_ders', 'aktif_donem', 'grup', 'aktif_temsilci'],
+    ['fakulte', 'bolum', 'sinif', 'acilan_ders', 'aktif_donem', 'grup'],
   ],
   [
     'Ders etkinlikleri',

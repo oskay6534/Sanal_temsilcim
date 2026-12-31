@@ -36,6 +36,11 @@ public class CatalogController {
     @GetMapping("/departments/{id}/students")
     List<Map<String,Object>> departmentStudents(@PathVariable long id) { return catalog.departmentStudents(id); }
 
+    @GetMapping("/instructors")
+    List<Map<String, Object>> instructors() {
+        return catalog.activeInstructors();
+    }
+
     @GetMapping("/departments/{id}/instructors")
     List<Map<String,Object>> departmentInstructors(@PathVariable long id) { return catalog.departmentInstructors(id); }
 

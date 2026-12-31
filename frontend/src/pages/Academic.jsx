@@ -40,9 +40,30 @@ export const studentPicker = (url, label = 'Öğrenci') =>
 
 export function Offerings({ courses }) {
   const { teacher, admin, edit, go, user, version } = usePortal()
-  const departments = useData(academic + 'courses', version)
+  const catalog = useData(academic + 'courses', version)
+  const instructors = useData(admin ? academic + 'instructors' : null, version)
   const semesters = useData(academic + 'semesters', version)
   const [search, set] = useState('')
+  function addCourse() {
+    edit('Ders ekle', academic + 'courses', [
+      reference('bolumId', 'Bölüm', academic + 'departments', 'bolum_id', (row) => row.ad),
+      field('kod', 'Ders kodu'),
+      field('ad', 'Ders adı'),
+      field('kredi', 'Kredi', 'number'),
+      field('akts', 'AKTS', 'number'),
+    ])
+  }
+
+  function instructorField(value) {
+    const teachers = instructors.data || []
+    const options = teachers.map((row) => row.kullanici_id)
+    const describe = (id) => {
+      const teacher = teachers.find((row) => row.kullanici_id === id)
+      return teacher.ad + ' ' + teacher.soyad + ' (#' + id + ')'
+    }
+    return { ...choice('akademisyenId', 'Akademisyen', options, value), describe, numeric: true }
+  }
+
   function create() {
     const fields = [
       reference(
@@ -64,8 +85,8 @@ export function Offerings({ courses }) {
       field('kontenjan', 'Kontenjan', 'number'),
       reference('sinifId', 'Sınıf', academic + 'classes', 'sinif_id', (r) => r.ad, undefined, false),
     ]
-    if (admin) fields.push(field('akademisyenId', 'Akademisyen no. (kullanıcı ID)', 'number'))
-    edit('Ders aç', academic + 'offerings', fields)
+    if (admin) fields.push(instructorField())
+    edit('Şube aç', academic + 'offerings', fields)
   }
   return (
     <>
@@ -77,12 +98,24 @@ export function Offerings({ courses }) {
           value={search}
           onChange={(e) => set(e.target.value)}
         />
+        {admin && <Button onClick={addCourse}>Ders ekle</Button>}
         {(teacher || admin) && (
-          <Button primary onClick={create}>
-            Ders aç
+          <Button primary onClick={create} disabled={admin && (!catalog.data?.length || !instructors.data?.length)}>
+            Şube aç
           </Button>
         )}
       </div>
+      {admin && (
+        <Load state={catalog}>
+          {(items) => (
+            <p className="text-muted">
+              {items.length ? 'Dersi programa eklemek için aktif dönemde şube açın.' : 'Önce Ders ekle ile kataloğa bir ders kaydedin.'}
+              {' '}<Link to="/courses">Ders kataloğunu aç</Link>
+            </p>
+          )}
+        </Load>
+      )}
+      {admin && <Load state={instructors}>{(items) => items.length === 0 ? <Empty>Şube açmak için önce aktif bir akademisyen ekleyin.</Empty> : null}</Load>}
       <Load state={courses}>
         {(items) => (
           <div className="cards">
@@ -126,7 +159,7 @@ export function Offerings({ courses }) {
                               'Şubeyi düzenle',
                               academic + 'offerings/' + id,
                               [
-                                field('akademisyenId', 'Akademisyen ID', 'number', row.akademisyen_id),
+                                admin ? instructorField(row.akademisyen_id) : field('akademisyenId', 'Akademisyen ID', 'number', row.akademisyen_id),
                                 field('kontenjan', 'Kontenjan', 'number', row.kontenjan),
                                 field('aktif', 'Şube aktif', 'checkbox', active),
                               ],
@@ -159,7 +192,7 @@ export function Schedule({ courses }) {
   const active = period || semesters.data?.find((r) => r.aktif_mi)?.donem_id || ''
   const list = (slots.data || []).filter((row) => admin || !active || row.donem_id === Number(active))
   const [tab, set] = useState('Oturumlar')
-  const tabs = ['Oturumlar', 'Haftalık saatler', 'Temsilciler', 'Grup üyeleri']
+  const tabs = ['Oturumlar', 'Haftalık saatler', 'Grup üyeleri']
   if (manage) tabs.push('Ders kayıtları')
   if (!course) return <Load state={courses}>{() => <Empty />}</Load>
   const shown = days.filter((day, i) => i < 5 || list.some((r) => r.gun === day))
@@ -255,11 +288,10 @@ export function Schedule({ courses }) {
 }
 
 export function CourseTools({ tab }) {
-  const { manage, base, edit, open, course, reps } = usePortal()
+  const { manage, base, edit, open, course } = usePortal()
   const students = base + '/students'
   const times = base + '/schedule'
   const sessions = base + '/sessions'
-  const representatives = base + '/representatives'
   function history(title, url) {
     open({ title, content: <Query url={url} />, submit: async () => {}, button: 'Tamam' })
   }
@@ -317,66 +349,6 @@ export function CourseTools({ tab }) {
       </>
     )
   if (tab === 'Grup üyeleri') return <Query url={academic + 'groups/' + course.grup_id + '/members'} />
-  if (tab === 'Temsilciler')
-    return (
-      <>
-        {manage && (
-          <Button
-            primary
-            onClick={() =>
-              edit('Temsilci ata', representatives, [
-                studentPicker(students),
-                field('baslangic', 'Başlangıç', 'date'),
-                field('bitis', 'Bitiş', 'date', '', false),
-                field('talepYetkisi', 'Talep yetkisi', 'checkbox', true),
-              ])
-            }
-          >
-            Temsilci ata
-          </Button>
-        )}
-        <Load state={reps}>
-          {(rows) => (
-            <DataTable
-              rows={rows}
-              actions={
-                manage
-                  ? (r) => (
-                      <>
-                        <Button
-                          onClick={() =>
-                            edit(
-                              'Talep yetkisi değiştirilsin mi?',
-                              representatives + '/' + r.temsilci_id + '?talepYetkisi=' + !r.talep_yetkisi,
-                              [],
-                              'patch',
-                            )
-                          }
-                        >
-                          {r.talep_yetkisi ? 'Yetkiyi kaldır' : 'Yetki ver'}
-                        </Button>
-                        <Button
-                          danger
-                          onClick={() =>
-                            edit(
-                              'Temsilcilik sonlandırılsın mı?',
-                              representatives + '/' + r.temsilci_id,
-                              [],
-                              'delete',
-                            )
-                          }
-                        >
-                          Sonlandır
-                        </Button>
-                      </>
-                    )
-                  : null
-              }
-            />
-          )}
-        </Load>
-      </>
-    )
   if (tab === 'Haftalık saatler')
     return (
       <>

@@ -82,6 +82,20 @@ public class CatalogService {
                 id);
     }
 
+    List<Map<String, Object>> activeInstructors() {
+        access.admin();
+        return data.rows(
+                """
+                select distinct k.kullanici_id, k.ad, k.soyad
+                from akademisyen_profil p
+                join kullanici k using (kullanici_id)
+                join kullanici_rol kr using (kullanici_id)
+                join rol r using (rol_id)
+                where k.aktif_mi and r.rol_adi = 'AKADEMISYEN'
+                order by k.ad, k.soyad, k.kullanici_id
+                """);
+    }
+
     List<Map<String, Object>> departmentInstructors(long id) {
         access.admin();
         return data.rows(
