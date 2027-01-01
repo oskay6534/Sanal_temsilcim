@@ -127,3 +127,4 @@ Swagger UI, [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger
 
 ## Katkıda Bulunanlar
 - [Ruveyda Deniz](https://github.com/ruveyda-deniz)
+- [Yağmur Seda Yılmaz](https://github.com/ygmrsd0-alt)
