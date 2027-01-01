@@ -124,3 +124,6 @@ Swagger UI, [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger
 ## Ek kaynaklar
 
 [Postman kullanım rehberi](postman/Postman_Kullanim_Rehberi.md). Her görev klasöründe API, SQL ve UML belgeleri de bulunur.
+
+## Katkıda Bulunanlar
+- [Ruveyda Deniz](https://github.com/ruveyda-deniz)
